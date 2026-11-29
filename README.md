@@ -4,6 +4,16 @@ A mathematical brackets colorizer for Typst.
 
 ## Usage
 
+To color every equation with a show rule, use `show-colorized-equation`.
+It prevents the rule from repeatedly processing its own output:
+
+```typst
+#import "src/lib.typ": show-colorized-equation
+#show math.equation: it => show-colorized-equation(it)
+```
+
+`colorize-equation` remains available for individual equations:
+
 ```typst
 #import "@preview/prismath:0.2.0": *
 

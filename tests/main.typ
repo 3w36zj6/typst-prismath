@@ -72,6 +72,16 @@
   assert.eq(actual, expected)
 }
 
+#let test-nested-equation-pairs() = {
+  let braket(x) = $lr(chevron.l #x chevron.r)$
+  let nested = $braket((a + (b)))$
+  let plain = $lr(chevron.l (a + (b)) chevron.r)$
+  assert.eq(
+    colorize-equation(nested, bracket-colors: colors).body.body,
+    colorize-equation(plain, bracket-colors: colors).body,
+  )
+}
+
 #let test-fraction-pairs() = {
   let actual = colorize-equation($ frac((a), ((b))) $, bracket-colors: colors)
   let expected = equation(
