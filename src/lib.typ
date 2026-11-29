@@ -9,7 +9,9 @@
 #let colorize-equation(equation, bracket-colors: (red, green, blue)) = {
   let sequence-func = ($ a + b $).body.func()
   let process-math(elem, depth, process-sequence) = {
-    if elem.func() == math.equation {
+    if elem.func() == sequence-func {
+      process-sequence(elem, depth)
+    } else if elem.func() == math.equation {
       let result = process-sequence(elem.body, depth)
       (body: _equation-with-body(elem, result.body), depth: result.depth)
     } else if elem.func() == math.accent {

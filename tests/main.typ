@@ -82,6 +82,17 @@
   )
 }
 
+#let test-nested-sequence-in-brackets() = {
+  let actual = colorize-equation($ [exp(-i(x))] $, bracket-colors: colors)
+  let expected = equation(square(
+    ($ exp $).body + round(
+      ($ - $).body + ($ i $).body + round(($ x $).body, green),
+      red,
+    ),
+  ))
+  assert.eq(actual, expected)
+}
+
 #let test-fraction-pairs() = {
   let actual = colorize-equation($ frac((a), ((b))) $, bracket-colors: colors)
   let expected = equation(
