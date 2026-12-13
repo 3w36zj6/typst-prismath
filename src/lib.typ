@@ -183,17 +183,3 @@
   let processed-body = process-sequence(equation.body, 0).body
   _equation-with-body(equation, processed-body)
 }
-
-// Marks equations already processed so that a global
-// `show math.equation: show-colorized-equation` rule cannot match
-// its own output and recurse forever.
-#let _processed-marker = "prismath:processed"
-
-#let show-colorized-equation(equation, bracket-colors: (red, green, blue)) = {
-  let body = equation.body
-  if body.has("children") and body.children.first() == metadata(_processed-marker) {
-    return equation
-  }
-  let colored = colorize-equation(equation, bracket-colors: bracket-colors)
-  _equation-with-body(equation, metadata(_processed-marker) + colored.body)
-}
