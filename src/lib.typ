@@ -1,9 +1,10 @@
 #let _equation-with-body(equation, body) = math.equation(
   body,
-  block: equation.block,
+  ..if equation.has("block") { (block: equation.block) },
   ..if equation.has("number-align") { (number-align: equation.number-align) },
   ..if equation.has("numbering") { (numbering: equation.numbering) },
   ..if equation.has("supplement") { (supplement: equation.supplement) },
+  ..if equation.has("alt") { (alt: equation.alt) },
 )
 
 #let colorize-equation(equation, bracket-colors: (red, green, blue)) = {

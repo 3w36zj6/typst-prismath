@@ -182,11 +182,31 @@
     number-align: top,
     numbering: "(1)",
     supplement: [Equation],
+    alt: "x in parentheses",
   )
-  let result = colorize-equation(original, bracket-colors: colors)
-  assert.eq(result.number-align, top)
-  assert.eq(result.numbering, "(1)")
-  assert.eq(result.supplement, [Equation])
+  for result in (
+    colorize-equation(original, bracket-colors: colors),
+    colorize-equation(
+      math.equation(original, block: true),
+      bracket-colors: colors,
+    ).body,
+  ) {
+    assert.eq(result.block, true)
+    assert.eq(result.number-align, top)
+    assert.eq(result.numbering, "(1)")
+    assert.eq(result.supplement, [Equation])
+    assert.eq(result.alt, original.alt)
+  }
+}
+
+#let test-equation-without-block() = {
+  let original = math.equation(($ (x) $).body)
+  let expected = math.equation(round(($ x $).body, red))
+  assert.eq(colorize-equation(original, bracket-colors: colors), expected)
+  assert.eq(
+    colorize-equation(math.equation(original), bracket-colors: colors),
+    math.equation(expected),
+  )
 }
 
 #let test-root-without-index() = check-equation($ sqrt((x)) $)
