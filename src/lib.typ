@@ -1,7 +1,21 @@
+#let _equation-with-body(equation, body) = math.equation(
+  body,
+  ..if equation.has("block") { (block: equation.block) },
+  ..if equation.has("number-align") { (number-align: equation.number-align) },
+  ..if equation.has("numbering") { (numbering: equation.numbering) },
+  ..if equation.has("supplement") { (supplement: equation.supplement) },
+  ..if equation.has("alt") { (alt: equation.alt) },
+)
+
 #let colorize-equation(equation, bracket-colors: (red, green, blue)) = {
   let sequence-func = ($ a + b $).body.func()
   let process-math(elem, depth, process-sequence) = {
-    if elem.func() == math.accent {
+    if elem.func() == sequence-func {
+      process-sequence(elem, depth)
+    } else if elem.func() == math.equation {
+      let result = process-sequence(elem.body, depth)
+      (body: _equation-with-body(elem, result.body), depth: result.depth)
+    } else if elem.func() == math.accent {
       let base = process-sequence(elem.base, depth).body
       (
         body: math.accent(
@@ -168,12 +182,5 @@
     }
   }
   let processed-body = process-sequence(equation.body, 0).body
-  let processed-equation = math.equation(
-    processed-body,
-    block: equation.block,
-    ..if equation.has("number-align") { (number-align: equation.number-align) },
-    ..if equation.has("numbering") { (numbering: equation.numbering) },
-    ..if equation.has("supplement") { (supplement: equation.supplement) },
-  )
-  processed-equation
+  _equation-with-body(equation, processed-body)
 }

@@ -72,6 +72,27 @@
   assert.eq(actual, expected)
 }
 
+#let test-nested-equation-pairs() = {
+  let braket(x) = $lr(chevron.l #x chevron.r)$
+  let nested = $braket((a + (b)))$
+  let plain = $lr(chevron.l (a + (b)) chevron.r)$
+  assert.eq(
+    colorize-equation(nested, bracket-colors: colors).body.body,
+    colorize-equation(plain, bracket-colors: colors).body,
+  )
+}
+
+#let test-nested-sequence-in-brackets() = {
+  let actual = colorize-equation($ [exp(-i(x))] $, bracket-colors: colors)
+  let expected = equation(square(
+    ($ exp $).body + round(
+      ($ - $).body + ($ i $).body + round(($ x $).body, green),
+      red,
+    ),
+  ))
+  assert.eq(actual, expected)
+}
+
 #let test-fraction-pairs() = {
   let actual = colorize-equation($ frac((a), ((b))) $, bracket-colors: colors)
   let expected = equation(
@@ -161,11 +182,31 @@
     number-align: top,
     numbering: "(1)",
     supplement: [Equation],
+    alt: "x in parentheses",
   )
-  let result = colorize-equation(original, bracket-colors: colors)
-  assert.eq(result.number-align, top)
-  assert.eq(result.numbering, "(1)")
-  assert.eq(result.supplement, [Equation])
+  for result in (
+    colorize-equation(original, bracket-colors: colors),
+    colorize-equation(
+      math.equation(original, block: true),
+      bracket-colors: colors,
+    ).body,
+  ) {
+    assert.eq(result.block, true)
+    assert.eq(result.number-align, top)
+    assert.eq(result.numbering, "(1)")
+    assert.eq(result.supplement, [Equation])
+    assert.eq(result.alt, original.alt)
+  }
+}
+
+#let test-equation-without-block() = {
+  let original = math.equation(($ (x) $).body)
+  let expected = math.equation(round(($ x $).body, red))
+  assert.eq(colorize-equation(original, bracket-colors: colors), expected)
+  assert.eq(
+    colorize-equation(math.equation(original), bracket-colors: colors),
+    math.equation(expected),
+  )
 }
 
 #let test-root-without-index() = check-equation($ sqrt((x)) $)
